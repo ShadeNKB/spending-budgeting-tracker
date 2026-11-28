@@ -194,7 +194,7 @@ STOP if not. Copy it into the log.
 
 [`scripts/verify-cas.mjs`](../../scripts/verify-cas.mjs) runs on the laptop and talks to the relay through the same API the app uses. It writes one throwaway row (never your code) and touches no other row.
 
-You need two values, the **Project URL** (`https://<your-project-ref>.supabase.co`) and the **anon public key**. They are the values the app itself uses: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (spending-tracker-omega → Settings → Environment Variables). Supabase shows them too, under Project Settings (the URL under API or Data API, the key under API or API Keys, where the anon key may sit under "Legacy API keys"). **Never use the `service_role` key or a secret key (`sb_secret_…`):** the script refuses them.
+You need two values, the **Project URL** (`https://<your-project-ref>.supabase.co`) and the **publishable key** (`sb_publishable_…`). They are the values the app itself uses: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (spending-tracker-omega → Settings → Environment Variables). The key is a Config variable, so you can reveal its value there. Supabase shows them too, under Project Settings (the URL under API or Data API, the publishable key under API Keys). The legacy anon key no longer works on this project: on 28 Nov 2026 the legacy API keys were disabled and the secret that signed them was revoked, so the API answers it with HTTP 401. **Never use the `service_role` key or a secret key (`sb_secret_…`):** the script refuses them.
 
 Pick the throwaway row id: `00000000-0000-4000-8000-`, then today's date and a run number, 12 digits in all. On 8 Nov 2026 the first run is `00000000-0000-4000-8000-202611080001` and a second run that day `00000000-0000-4000-8000-202611080002`.
 
@@ -206,10 +206,10 @@ Open PowerShell in your SpendTrack folder and paste these **one line at a time**
    $env:ST_VERIFY_URL = Read-Host "Project URL"
    ```
 
-2. Run this, then paste the anon public key when it asks:
+2. Run this, then paste the publishable key when it asks:
 
    ```powershell
-   $env:ST_VERIFY_ANON_KEY = Read-Host "anon public key"
+   $env:ST_VERIFY_ANON_KEY = Read-Host "publishable key"
    ```
 
 3. Change the date and run number at the end to yours, then run it:
@@ -246,7 +246,7 @@ What matters: every check line starts with `PASS`, and the last line starts with
 If not:
 
 - `SKIP e–j. sync functions not found (apply 004 first)` (the last line then says `RESULT: PASS (4/4)`; at gate C that isn't enough): the API hasn't picked up the new functions yet. Wait a minute, then do step 3 again with the next run number. Still SKIP? STOP, and don't set the switches in C7.
-- `REFUSED: <why>. Nothing was written.`: the script stopped before writing anything. Fix what it names and run again: a missing value (steps 1 and 2 again), a URL that isn't `https://…`, a `service_role` or secret key (use the anon public key), a row id not in the form above, or a row that already exists (use the next run number).
+- `REFUSED: <why>. Nothing was written.`: the script stopped before writing anything. Fix what it names and run again: a missing value (steps 1 and 2 again), a URL that isn't `https://…`, a `service_role` or secret key (use the publishable key), a row id not in the form above, or a row that already exists (use the next run number).
 - `FAIL … could not reach …`: no connection. Check the Wi-Fi and run again with the next run number. An interrupted run can leave its throwaway row behind: harmless.
 - `RESULT: FAIL (k of n failed). Do not set VITE_SYNC_CAS. Paste this output to the lead.`: STOP, and don't do C7. 004 can stay as it is.
 - `FAIL a. the table is locked (005 applied); use --lockdown`: you are past gate E. This mode belongs to gate C.

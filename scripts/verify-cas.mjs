@@ -57,8 +57,8 @@ const USAGE = `Usage:
       The CAS check (gate C). Writes one throwaway row, and nothing else.
   node scripts/verify-cas.mjs --lockdown [--row 00000000-0000-4000-8000-<12 hex digits>]
       The lockdown check (gate E). Read-only.
-It reads only ST_VERIFY_URL (https://<project-ref>.supabase.co) and ST_VERIFY_ANON_KEY (the anon
-or publishable key, never the service_role or secret key) from the environment.
+It reads only ST_VERIFY_URL (https://<project-ref>.supabase.co) and ST_VERIFY_ANON_KEY (the
+publishable key, or a legacy anon JWT; never the service_role or secret key) from the environment.
 Exit 0: PASS. Exit 1: FAIL (paste the output to the lead). Exit 2: refused, nothing was written.
 `
 
@@ -126,15 +126,15 @@ export function checkKey(key) {
   if (typeof key !== 'string' || key.trim() === '') return 'ST_VERIFY_ANON_KEY is not set'
   const k = key.trim()
   if (k.startsWith('sb_secret_')) {
-    return 'ST_VERIFY_ANON_KEY is a secret key; use the anon (public) key'
+    return 'ST_VERIFY_ANON_KEY is a secret key; use the publishable key (sb_publishable_…)'
   }
   if (k.startsWith('sb_publishable_')) return null
   const role = jwtRole(k)
   if (role === 'anon') return null
   if (role !== null && /^[a-z_]{1,32}$/.test(role)) {
-    return `ST_VERIFY_ANON_KEY is the ${role} key; use the anon (public) key`
+    return `ST_VERIFY_ANON_KEY is the ${role} key; use the publishable key (sb_publishable_…)`
   }
-  return 'ST_VERIFY_ANON_KEY is not an anon key (expected the anon JWT or an sb_publishable_ key)'
+  return 'ST_VERIFY_ANON_KEY is not an anon key (expected an sb_publishable_ key or a legacy anon JWT)'
 }
 
 /** Null for a lower-case throwaway id, else why it is refused. */
