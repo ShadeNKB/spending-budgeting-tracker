@@ -14,7 +14,6 @@ export default defineConfig([
     'playwright-report',
     'test-results',
     '.claude/**',
-    'conductor/**',
   ]),
   {
     files: ['**/*.{js,mjs,cjs}'],

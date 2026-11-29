@@ -1,7 +1,7 @@
 # SpendTrack — Development Workflow
 
 ## Session protocol
-1. Read `conductor/product.md` + `conductor/tech-stack.md` before starting
+1. Read [product.md](product.md) and [tech-stack.md](tech-stack.md) before starting
 2. Upgrade existing code — never rebuild unless structurally broken
 3. Every change must improve functionality AND UX in the same pass
 4. Run `npm run verify` before declaring done (it includes `build` and `typecheck`)
@@ -15,7 +15,7 @@
 ## Branch + PR convention
 - Branch: `<type>/<short-description>`, e.g. `feat/`, `fix/`, `perf/`, `docs/`, `ci/`, `db/`, `chore/`
 - PR title: Conventional Commits with a scope, e.g. `feat(sync): ...`, `fix(ux): ...`, `docs(sync): ...`; PRs are squash-merged
-- Branch protection requires the `Validate` CI check; the data-engine simulation and E2E jobs run on every PR too and must be green
+- Branch protection requires the `Validate` CI check only; the data-engine simulation and E2E jobs run on every PR too, and are read (and green) before a merge by convention
 - After a merge, read the CI run on `main` before tagging a release (`docs/brain/overhaul/LEDGER.md`, 14–15 Nov 2026)
 - A release bumps `version` in `package.json`, adds a `CHANGELOG.md` entry and is tagged `v<version>`
 
@@ -33,16 +33,9 @@
 - [ ] `npm audit --omit=dev --audit-level=high` clean (CI runs it)
 - [ ] Undo works for any destructive action added
 
-## Orchestration pattern
-For tasks touching 3+ independent areas, fan out:
-- **Engineer A** → store / data layer changes
-- **Engineer B** → UI component changes
-- **Reviewer** → security, perf, arch, testing, a11y (5 dimensions)
-File ownership: one engineer per file — no concurrent edits.
-
 ## Emergency rollback
 ```bash
-git revert HEAD --no-edit
-git push
+git switch -c revert/<what> && git revert <sha> --no-edit
+git push -u origin HEAD      # main is protected: open a PR and merge it when Validate is green
 ```
-Vercel auto-deploys the revert within ~60s.
+Vercel deploys the merge by itself. Faster: promote the previous production deployment in Vercel, then revert.

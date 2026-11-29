@@ -28,7 +28,7 @@ _(shipped 2026-06-13)_
 - ⬜ **Insights** — per-surface refinement.
 - ⬜ **Entry + Settings sheets** — per-surface refinement (settings controls already redone in v0.7.1).
   _One surface per release; before/after + a11y both themes each time._
-- **Per-bucket RLS lockdown (Supabase).** RLS disabled by design (sync_id = shared secret); Shade ruled leave-as-is 2026-06-13. Revisit only to tighten sync security — its own session.
+- ~~**Per-bucket RLS lockdown (Supabase).**~~ Done: migrations 004 and 005 (applied Nov 2026) closed the table; devices use the three sync functions.
 
 ## Shipped
 

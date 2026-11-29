@@ -1,6 +1,6 @@
 # SpendTrack Design Brief — Warmer/Softer Redesign
 
-_Set 2026-06-14 from Shade's discovery answers. Anchors every surface pass._
+_Set 2026-06-14 from the owner's discovery answers. Anchors every surface pass._
 
 ## North star
 

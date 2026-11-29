@@ -156,8 +156,8 @@ jobs:
           path: playwright-report
           retention-days: 7
 
-  # The one check that branch protection and the PR page know by name: green only when every
-  # shard is.
+  # One check for the three shards on the PR page: green only when every shard is. (Branch
+  # protection requires Validate only.)
   e2e:
     name: E2E (Chromium desktop + WebKit iPhone)
     runs-on: ubuntu-latest
