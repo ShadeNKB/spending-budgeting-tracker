@@ -1,8 +1,7 @@
 dist
 node_modules
 .claude
-conductor
 supabase/migrations
-docs/screenshots
+docs/assets
 *.lock
 package-lock.json

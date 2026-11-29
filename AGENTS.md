@@ -14,7 +14,7 @@ SpendTrack is a React, TypeScript, and Vite spending tracker.
 ## Orientation
 
 - `docs/brain/OPERATING-MANUAL.md` — what must not break, and how to test and deploy.
-- `conductor/tech-stack.md` — where things live, the data model and what each script proves.
+- `docs/engineering/tech-stack.md` — where things live, the data model and what each script proves.
 - `docs/brain/overhaul/LEDGER.md` — what is planned, in progress and done.
 
 ## Validation

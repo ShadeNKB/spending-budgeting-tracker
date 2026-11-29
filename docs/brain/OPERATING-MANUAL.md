@@ -4,7 +4,7 @@ The one doc to read first. Everything else links from here.
 
 ## What this is
 
-A local-first spending tracker. React 19 + TS strict + Vite 7 + Zustand 5 + Tailwind 3 + Supabase (optional sync) + PWA. Mobile-first, one-hand use; Light, Dark and System themes (System by default). All expense data lives in `localStorage`; Supabase sync is optional and never required for the app to work offline. Where things live: [conductor/tech-stack.md](../../conductor/tech-stack.md).
+A local-first spending tracker. React 19 + TS strict + Vite 7 + Zustand 5 + Tailwind 3 + Supabase (optional sync) + PWA. Mobile-first, one-hand use; Light, Dark and System themes (System by default). All expense data lives in `localStorage`; Supabase sync is optional and never required for the app to work offline. Where things live: [tech-stack.md](../engineering/tech-stack.md).
 
 **Deployed:** https://spendtrack-demo.vercel.app · auto-deploy from `main`.
 
@@ -38,7 +38,7 @@ A local-first spending tracker. React 19 + TS strict + Vite 7 + Zustand 5 + Tail
 npm run verify
 ```
 
-It runs the backup guard, typecheck, lint, format check, unit tests, build, `size`, `size:relay` and smoke. For data or sync changes, also `npm run e2e:data` (local only); for UI, `npm run a11y`.
+It runs the backup guard, typecheck, lint, format check, unit tests, build, `size`, `size:relay` and smoke. For data or sync changes, also `npm run e2e:data` (CI runs it too, in `e2e-data.yml`); for UI, `npm run a11y`.
 
 Visual checks: `npm run preview` then DevTools mobile mode → click through Pulse / Ledger / Insights / Add. Keyboard-only nav pass. For UI work, run the `design-taste` agent on the diff.
 
@@ -54,20 +54,20 @@ CI (`.github/workflows/ci.yml`): **Validate** (backup guard · Playwright image 
 
 - New durable lesson? Append one bullet to the right file (`bugs-fixed.md`, `qa-checklist.md`, or `backlog.md`). Add a `Why:` line. Don't write essays.
 - New skill/agent? Register it in `.claude/CLAUDE.md`, not here.
-- New architectural decision? Update `conductor/tech-stack.md` and link from here if it changes any "What NOT to break" rule.
+- New architectural decision? Update `docs/engineering/tech-stack.md` and link from here if it changes any "What NOT to break" rule.
 - Memory across sessions: `~/.claude/projects/.../memory/MEMORY.md` (global). This brain is repo-local.
 
-## Iron Laws (ported from Hermes-agent)
+## Iron laws
 
 These override any "just this once" reasoning. If you're tempted to bypass one, that's the signal you need to follow it harder.
 
-1. **NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST.** Symptom fixes are failure. See `prompts/debug.md` Phase 1.
+1. **NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST.** Symptom fixes are failure.
 2. **NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST** (for pure logic — utils/stores/services). UI-only fixes use visual confirm.
 3. **NO AGENT VERIFIES ITS OWN WORK.** When verifying a change, the reviewer must come in cold — either a fresh subagent or a human pass. See `code-reviewer` global skill.
 
 ## When in doubt
 
 - UI: `docs/design-anti-patterns.md` is authoritative.
-- Workflow: `conductor/workflow.md` is authoritative.
+- Workflow: `docs/engineering/workflow.md` is authoritative.
 - Skills/agents: `.claude/CLAUDE.md` is authoritative (local, untracked).
 - Operating principles: `.claude/CLAUDE.md` + the user's global `~/.claude/CLAUDE.md` (`.claude/` is not tracked in this repository).

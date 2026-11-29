@@ -45,4 +45,4 @@ axe per route (both themes), Lighthouse mobile per route, render cost at 1k / 5k
 ## Repo hygiene noted
 
 - Local branch `chore/deps-audit-fix-2026-10` — tree identical to `main` (superseded by #28). Left in place (harmless).
-- Untracked at repo root: `apex-investment-tracker.png`, `spending-tracker-omega.png`, `spendtrack-demo.png`, a mis-named `…tz_analysis.py`. Not app files; never committed.
+- Untracked at repo root: four screenshots and scratch files. Not app files; never committed.

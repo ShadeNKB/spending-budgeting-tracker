@@ -9,9 +9,8 @@ The owner, logging daily on a phone. Sessions are short and unpredictable. The a
 ## Core value prop
 Frictionless expense capture → instant budget awareness → no spreadsheet required.
 
-## Live URLs
+## Live demo
 - https://spendtrack-demo.vercel.app
-- https://spending-tracker-omega.vercel.app
 
 ## GitHub
 - Repo: ShadeNKB/spending-budgeting-tracker
