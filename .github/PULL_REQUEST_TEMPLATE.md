@@ -1,20 +1,18 @@
-## Summary
+## What and why
 
--
+<!-- The problem, and what changes for the person using the app. Link the issue if there is one. -->
 
-## Validation
+## How it was checked
 
-- [ ] `npm run typecheck`
-- [ ] `npm run lint`
-- [ ] `npm run test:run`
-- [ ] `npm run build`
+- [ ] `npm run verify` is green
+- [ ] `npm run a11y` (UI changes) or `npm run e2e:data` (data or sync changes)
+- [ ] New behaviour has a test that failed first
 
-## UI Impact
+## Effect on data
 
-- [ ] No UI changes
-- [ ] Screenshots or recording attached
+- [ ] None
+- [ ] Storage, import, export or sync changes, explained here with what an older version would do
 
-## Data Safety
+## Screens
 
-- [ ] Does not change storage/import/export behavior
-- [ ] Storage/import/export impact explained
+<!-- Before and after, light and dark, phone width. Sample data only. Delete if there is no UI change. -->

@@ -1,7 +1,7 @@
 # SpendTrack — Development Workflow
 
 ## Session protocol
-1. Read `conductor/product.md` + `conductor/tech-stack.md` before starting
+1. Read [product.md](product.md) and [tech-stack.md](tech-stack.md) before starting
 2. Upgrade existing code — never rebuild unless structurally broken
 3. Every change must improve functionality AND UX in the same pass
 4. Run `npm run verify` before declaring done (it includes `build` and `typecheck`)
@@ -32,13 +32,6 @@
 - [ ] Mobile UX tested (or manually verified in devtools mobile mode)
 - [ ] `npm audit --omit=dev --audit-level=high` clean (CI runs it)
 - [ ] Undo works for any destructive action added
-
-## Orchestration pattern
-For tasks touching 3+ independent areas, fan out:
-- **Engineer A** → store / data layer changes
-- **Engineer B** → UI component changes
-- **Reviewer** → security, perf, arch, testing, a11y (5 dimensions)
-File ownership: one engineer per file — no concurrent edits.
 
 ## Emergency rollback
 ```bash
