@@ -8,7 +8,7 @@ This guide is for running your own copy of SpendTrack: on your computer, on any 
 
 SpendTrack is local-first. Everything except sync works with no server and no settings at all: entries, budgets, insights, themes, backups (Settings › Backup exports and imports a JSON file), and installing it as an app. Your data stays in that browser on that device.
 
-You need Node.js 20 or later and npm.
+You need Node.js (20.19 or newer, or 22.13 or newer) and npm.
 
 ```bash
 git clone https://github.com/ShadeNKB/spending-budgeting-tracker.git

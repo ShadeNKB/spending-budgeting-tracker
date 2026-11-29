@@ -26,7 +26,7 @@ A spending tracker that lives on your device, works offline, and syncs between y
 
 ## Why it exists
 
-Most finance apps want an account, your bank login and a subscription, and then you stop opening them. SpendTrack does one job: **log an expense in one line, and show at once whether the month is on track.** There is no account, no analytics and no server in the way. Your data stays in your browser until you choose to sync it through a database you own.
+Most finance apps want an account, your bank login and a subscription, and then you stop opening them. SpendTrack does one job: **log an expense in one line, and show at once whether the month is on track.** There is no account, no analytics and no server in the way. Your data stays in your browser unless you turn on sync, which runs through a database you own.
 
 <div align="center">
   <img src="docs/assets/quick-add.gif" alt="Typing 'chicken rice 4.50 yesterday' into the quick bar: the amount and date are picked out as you type, then the entry is added with an Undo" width="820" />
@@ -43,7 +43,7 @@ Most finance apps want an account, your bank login and a subscription, and then 
 | **Insights**                | Recurring charges and the ones due soon, a 14-day forecast, week-on-week changes, budget warnings.                   |
 | **Budgets**                 | Per category, for the whole month, or marked "not spending" for money you only move.                                 |
 | **Offline and installable** | A PWA on iPhone, Android and desktop. Light, dark and system themes. Eight currencies.                               |
-| **Your data**               | JSON and CSV export, import with a preview, snapshots before anything destructive, a recovery centre.                |
+| **Your data**               | JSON and CSV export, import with a preview, undo, snapshots before mass removals and imports, a recovery centre.     |
 | **Private sync (optional)** | Pair devices with one code. Encrypted on the device with AES-GCM-256. The relay stores only ciphertext.              |
 
 <div align="center">
@@ -65,9 +65,9 @@ Most finance apps want an account, your bank login and a subscription, and then 
 
 ## Try it
 
-- **In the browser:** open the [demo](https://spendtrack-demo.vercel.app). It starts with sample data, and what you change stays on your device.
+- **In the browser:** open the [demo](https://spendtrack-demo.vercel.app). It starts with sample data, and what you change stays on your device. Sync needs a database of your own, so it does not work in the demo.
 - **On your phone:** open the demo, then Share › **Add to Home Screen** (Safari) or **Install app** (Chrome). **Settings › Backup › Clear sample data** makes it yours.
-- **Your own copy:** needs Node 20 or newer.
+- **Your own copy:** needs Node 20.19 or 22.13 or newer.
 
 ```bash
 git clone https://github.com/ShadeNKB/spending-budgeting-tracker.git
@@ -97,7 +97,7 @@ The interesting parts, and why they are the way they are:
 | **The device is the source of truth**           | No server in the hot path: every action is saved locally first, and the app opens offline.                       | [Architecture](docs/ARCHITECTURE.md)                     |
 | **Per-field merge with a hybrid logical clock** | Change the amount on your phone and the category on your laptop, and both survive. Deletes and undos travel too. | [`src/data/core`](src/data/core)                         |
 | **Private sync without accounts**               | One code derives the key (HKDF-SHA256) and the row id. The database never sees the code or the data.             | [Design](docs/brain/overhaul/PRIVATE-SYNC.md)            |
-| **Nothing is ever silently lost**               | Checked writes, quarantine instead of deletion, snapshots, a recovery ladder, storage-full handling.             | [`src/data/local`](src/data/local)                       |
+| **A failure is shown, not swallowed**           | Checked writes, quarantine instead of deletion, snapshots, a recovery ladder, storage-full handling.             | [`src/data/local`](src/data/local)                       |
 | **The calendar day is the truth**               | Dates are the owner's day, not a UTC instant, so a purchase never moves to another day across time zones.        | [`dates.ts`](src/data/core/dates.ts)                     |
 | **Size is a budget, not a hope**                | CI fails when JS, CSS or startup weight passes its limit. There is no animation library for that reason.         | [`check-bundle-size.mjs`](scripts/check-bundle-size.mjs) |
 
@@ -105,21 +105,21 @@ More: [Architecture](docs/ARCHITECTURE.md) · [Sync](docs/SYNC.md) · [Tech stac
 
 ## How it is tested
 
-Every pull request runs all of this, and nothing merges to `main` unless the Validate job is green. The numbers are from [this run on `main`](https://github.com/ShadeNKB/spending-budgeting-tracker/actions/runs/46161237473) (28 Nov 2026).
+Every pull request runs all of this. Validate (marked V) must be green before anything merges; the simulation and browser jobs run beside it and are read before merging. The numbers are from [this run on `main`](https://github.com/ShadeNKB/spending-budgeting-tracker/actions/runs/46161237473) (28 Nov 2026).
 
-| Gate                     | What it proves                                                                                          | Result                            |
-| ------------------------ | ------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Unit and component tests | 217 files, run in three time zones (UTC+8, UTC−10, UTC+14)                                              | 4,581 passed                      |
-| Data-engine simulation   | Several simulated devices edit, crash, go offline and merge, over 150 random seeds                      | 816 passed                        |
-| Browser tests            | Chromium and iPhone WebKit against the production build, with axe accessibility and keyboard checks     | 634 passed, 60 skipped by project |
-| Sync on real Postgres    | The relay's SQL and permissions, run on PGlite inside the unit suite                                    | included above                    |
-| Size budgets             | All JS 687.9 of 740 KB (uncompressed), plus startup budgets                                             | within budget                     |
-| Static checks            | TypeScript strict, ESLint with zero warnings, Prettier, production dependency audit, no tracked backups | clean                             |
+| Gate                         | What it proves                                                                                                                         | Result                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Unit and component tests (V) | 217 files, the whole suite run in three time zones (UTC+8, UTC−10, UTC+14)                                                             | 4,581 passed                      |
+| Data-engine simulation       | The data layer's 816 tests again (they are in the 4,581), with its simulated devices at 150 fixed seeds                                | 816 passed                        |
+| Browser tests                | Chromium and iPhone WebKit against the production build, with axe accessibility and keyboard checks                                    | 634 passed, 60 skipped by project |
+| Sync on real Postgres (V)    | The relay's SQL and permissions, run on PGlite inside the unit suite                                                                   | included above                    |
+| Size budgets (V)             | All JS without sync: 687.9 of 740 KB, uncompressed. Built with sync: 979.6 KB in lazy parts, where the startup part has its own budget | within budget                     |
+| Static checks (V)            | TypeScript strict, ESLint with zero warnings, Prettier, production dependency audit, no tracked backups                                | clean                             |
 
 ```bash
 npm run verify     # typecheck, lint, format, unit tests, build, size budgets, smoke
 npm run e2e        # Playwright: Chromium and iPhone WebKit, with the accessibility gate
-npm run e2e:data   # this build syncing beside archived older releases
+npm run e2e:data   # this build syncing beside archived older releases (needs set-up: see CONTRIBUTING)
 ```
 
 ## Built with

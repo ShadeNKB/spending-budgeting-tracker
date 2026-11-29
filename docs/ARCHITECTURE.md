@@ -25,13 +25,14 @@ flowchart TB
   Y <-. "ciphertext, HTTPS + realtime" .-> R
 ```
 
-| Layer        | Knows about                    | Never knows about                                         |
-| ------------ | ------------------------------ | --------------------------------------------------------- |
-| Screens      | the store's views              | storage, merging, the network                             |
-| Stores       | the engine's actions and views | how a change is saved or merged                           |
-| Core         | plain data in, plain data out  | storage, the DOM, the clock on the wall                   |
-| Local engine | storage and other tabs         | the network                                               |
-| Sync engine  | the core and the relay row     | what a payload means on a private sync (it is ciphertext) |
+| Layer        | Knows about                    | Never knows about                                     |
+| ------------ | ------------------------------ | ----------------------------------------------------- |
+| Screens      | the store's views and actions  | how a change is stored or merged                      |
+| Stores       | the engine's actions and views | how a change is saved or merged                       |
+| Core         | plain data in, plain data out  | storage, the DOM, the clock on the wall               |
+| Local engine | storage and other tabs         | the network                                           |
+| Sync engine  | the core, the code and its key | the database's tables (it goes through the transport) |
+| Transport    | the relay row and realtime     | what a payload means: it never reads one              |
 
 The core has no I/O, so the same code runs in the app, in the unit tests and in a simulator that drives several devices at once.
 
@@ -60,7 +61,7 @@ Each expense is a record of six registers (name, amount, category, date with day
 
 **Dates.** An entry stores the owner's calendar day. It is never derived again from an instant, so a purchase made at 11 pm stays on that day in every time zone. The unit suite runs in UTC+8, UTC−10 and UTC+14 to keep it so.
 
-**Storage.** One envelope with a digest, written through on every change, plus a rollback copy an older release can still read. Anything unreadable is set aside under "Needs attention" and never deleted. A snapshot is taken before every destructive change. Two open tabs merge.
+**Storage.** One envelope with a digest, written through on every change, plus a rollback copy an older release can still read. Anything unreadable is set aside under "Needs attention" and never deleted. A snapshot is taken before a mass removal, a delete-all and an import; a single delete or edit can be undone. Two open tabs merge.
 
 ## Sync
 
@@ -77,13 +78,15 @@ A relay row holds one encrypted copy. Each device pulls it, merges it into its o
 
 ## Kept correct
 
-- Strict TypeScript, no `any`
-- Passing Vitest unit suite across core parsing, analytics, storage, and sync logic
-- Ledger virtualizes beyond 150 rows (`@tanstack/react-virtual`) — scales to thousands of entries without dropping frames
-- CI smoke test boots `vite preview` and asserts all 4 routes + service worker + manifest
-- Storage quota errors are caught and shown as "Not saved: storage is full" (never silent data loss); a damaged key or row is set aside under Needs attention, never deleted
-- JSON import: 8 MB file cap, every row validated, a preview with exact counts, Restore (never deletes) or a typed Replace, 30 s Undo
-- Rapid-navigation stress-tested across mobile / desktop / production / 4× CPU-throttled — 290 iterations, 0 blank renders
+| What is held                                                              | By                                                                                          |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Merging gives the same result in any order, and twice is the same as once | Property tests: [laws.test.ts](../src/data/__tests__/props/laws.test.ts)                    |
+| Simulated devices that edit, crash, go offline and merge end up the same  | The simulator, over fixed seeds: [sim](../src/data/__tests__/sim)                           |
+| The sync engine loses no write, beside older releases too                 | A fake relay, frozen old clients and real old builds: [e2e/data-engine](../e2e/data-engine) |
+| The relay's SQL refuses what it should                                    | The migrations on a real Postgres (PGlite): [sql](../src/__tests__/sql)                     |
+| A broken change is noticed                                                | Mutation suites that must turn tests red: [mutate-core.mjs](../scripts/mutate-core.mjs)     |
+| A day never moves                                                         | The whole unit suite in UTC+8, UTC−10 and UTC+14                                            |
+| Every screen can be used by keyboard and screen reader                    | axe and keyboard specs: [e2e](../e2e)                                                       |
 
 ## Decisions worth knowing
 

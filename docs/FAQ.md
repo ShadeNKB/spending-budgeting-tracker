@@ -14,7 +14,7 @@ No. SpendTrack has no built-in account system. Sync is opt-in and runs against <
 <details>
 <summary><b>Where is my data stored?</b></summary>
 <br/>
-By default: in your browser's <code>localStorage</code> on the device you're using. Nothing leaves the device. If you opt into sync, a copy is also stored in your Supabase project's <code>sync_buckets</code> table: for a plain sync, under a row keyed by your sync code; for a private sync, encrypted on the device, under an id derived from the code.
+By default: in your browser's <code>localStorage</code> on the device you're using. Nothing leaves the device. Browsers can clear site data: Safari deletes it after 7 days without a visit unless the app is on your Home Screen. Install it, or download a backup now and then (Settings › Backup). If you opt into sync, a copy is also stored in your Supabase project's <code>sync_buckets</code> table: for a plain sync, under a row keyed by your sync code; for a private sync, encrypted on the device, under an id derived from the code.
 </details>
 
 <details>
@@ -68,18 +68,18 @@ In transit (HTTPS to Supabase): yes. In <code>localStorage</code>: no, it's plai
 ## Troubleshooting
 
 <details>
-<summary><b>"Sync failed" — what now?</b></summary>
+<summary><b>Sync failed: what now?</b></summary>
 <br/>
 The pill in the top bar is tappable when sync fails. Tap it to retry. Local data is always safe — the failure only means the cloud copy is behind. The app also retries automatically with exponential backoff.
 </details>
 
 <details>
-<summary><b>I generated a sync code but my phone says "Could not reach sync server"</b></summary>
+<summary><b>I generated a sync code but my phone says "Can't reach the sync server"</b></summary>
 <br/>
 
 1. Confirm both devices run a build with <code>VITE_SUPABASE_URL</code>, <code>VITE_SUPABASE_ANON_KEY</code> and <code>VITE_SYNC_RELAY</code> set, with the same values (they are read at build time: redeploy after a change).
 2. Run <code>supabase/checks/000_preflight_readonly.sql</code> in the SQL editor: its verdict must be <code>GO</code> and its <code>stage</code> <code>005 applied</code> (or <code>004 applied</code>). After 005 the table refuses the public key, so a build without <code>VITE_SYNC_RELAY</code> (and any SpendTrack older than 0.11.0) says "The sync server refused access." Never turn RLS on by hand. <a href="SELF_HOST.md#5-troubleshooting">The guide's troubleshooting</a> explains each message.
-3. Reload both devices. The Supabase JS SDK is lazy-loaded only when sync is configured, so an offline cold start looks like silent failure — a refresh re-triggers the load.
+3. Reload both devices while online.
 </details>
 
 <details>
@@ -92,10 +92,4 @@ Browser <code>localStorage</code> caps around 5–10 MB. SpendTrack catches the 
 <summary><b>The app feels stale after I deploy a new version</b></summary>
 <br/>
 A new version installs in the background and waits: the app shows a banner, and the update applies when you accept it. If no banner shows, hard reload (Ctrl+Shift+R / Cmd+Shift+R), or close and reopen the installed PWA.
-</details>
-
-<details>
-<summary><b>Pulse / Insights flash blank momentarily?</b></summary>
-<br/>
-This was a real bug fixed in v0.5.0 (PR #9). If you see it on the deployed site, you may be on a cached old SW — hard reload to pick up the fix.
 </details>

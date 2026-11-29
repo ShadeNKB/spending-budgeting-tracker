@@ -92,7 +92,7 @@ src/
 | `npm run size:relay` | Rebuilds as deployed and holds the startup (eager and boot) budgets; sync code stays lazy (`scripts/check-relay-weight.mjs`) |
 | `npm run smoke` | `vite preview` serves every route, `sw.js` and the manifest |
 | `npm run e2e` / `npm run a11y` | Playwright suite / its accessibility specs |
-| `npm run e2e:data` | Builds the mixed versions, then runs the data-engine gate (local, not in CI) |
+| `npm run e2e:data` | Builds the mixed versions, then runs the data-engine gate (in CI through `e2e-data.yml` when data or sync files change) |
 | `npm run check:playwright-image` | CI's Playwright image tag matches the installed `@playwright/test` |
 | `node scripts/mutate-core.mjs [--sync]` | Mutation suites: known-bad changes to the core or the sync engine must turn tests red |
 | `node scripts/verify-cas.mjs` | The owner's compare-and-set check against his own relay (see the runbook) |

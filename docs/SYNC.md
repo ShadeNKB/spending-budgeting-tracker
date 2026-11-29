@@ -12,7 +12,7 @@ If you do want phone ↔ laptop sync, here's the full flow:
 
 ### 0 · One-time setup (do this once, on any device)
 
-You need your own free Supabase project. This is what stores the synced data — no third-party sees it. Plan ~20 minutes. [`docs/SELF_HOST.md`](SELF_HOST.md) has every step and what it should show; in short:
+You need your own free Supabase project. This is what stores the synced data. It is yours; Supabase hosts it, and on a private sync it holds only ciphertext. Plan ~20 minutes. [`docs/SELF_HOST.md`](SELF_HOST.md) has every step and what it should show; in short:
 
 1. Sign up at [supabase.com](https://supabase.com) and create a project.
 2. In the project's **SQL Editor**, run `001` to `006` from [`supabase/migrations`](../supabase/migrations) by hand, in order, each followed by the check the guide names (never `supabase db push`). On a new project they all go in at one sitting: no waiting between them.
@@ -37,7 +37,7 @@ Open the same site on your phone. Settings → **Sync** → paste the code under
 
 ### 3 · Use either device
 
-Add an expense on Device A. It appears on Device B within a second via Supabase Realtime. Same in the other direction. Delete on either, it's deleted everywhere. Each device works fully offline; pending changes sync the moment connection is restored.
+Add an expense on Device A. It is pushed after 1.5 seconds of quiet and appears on Device B a moment later via Supabase Realtime. Same in the other direction. Delete on either, it's deleted everywhere. Each device works fully offline; pending changes sync the moment connection is restored.
 
 ### 4 · Add a third device — repeat step 2
 
@@ -62,15 +62,6 @@ sequenceDiagram
     A->>A: merge
 ```
 
-- **Each device keeps a full copy.** Cloud is a relay between them.
-- **Per-field merge**: an amount edited on the phone and a category changed on the laptop both survive; budgets, item picks, renames and the currency merge the same way, so a stale device cannot revert a newer change.
-- **Dated deletions**: deleted entries stay deleted, and an Undo or a Restore brings them back on every device.
-- **Single in-flight cycle** prevents push-during-pull races.
-- **Backoff** on push failure (2 s → 60 s with jitter), paused in the background, and a check every minute while the app is open if Realtime is unavailable.
-- **Realtime auto-reconnect** on `CLOSED / CHANNEL_ERROR / TIMED_OUT`, on a hashed topic.
-- **Payload guard** pauses sync before a push passes 1 MB (Supabase row limit).
-- **No accounts.** A private sync's copy is ciphertext. For a plain sync on a relay without migration 005, the copy is readable with the public anon key; the 122-bit UUID is what it takes to change it. Fine for a personal Supabase relay, not a hardened multi-user SaaS boundary.
-
 ## Guarantees
 
 When sync is configured (Supabase settings plus a sync code shared between your devices):
@@ -83,9 +74,9 @@ When sync is configured (Supabase settings plus a sync code shared between your 
 - **Join never creates**: a code is validated before any request, previewed (exact counts, nothing saved), and a code with no synced copy creates nothing.
 - **Device registry**: every push carries this device's entry (its version, relay mode, last seen); Settings → Sync lists the devices and says when all of them run this build.
 - **Mass-removal guard**: a large removal from another device is snapshotted first and offered back with Undo.
-- **Single in-flight cycle** (with a cross-tab lock) prevents push-during-pull races; compare-and-set writes (behind `VITE_SYNC_CAS=on`) stop two crossing pushes from overwriting each other.
+- **Single in-flight cycle** (with a cross-tab lock) prevents push-during-pull races; compare-and-set writes stop two crossing pushes from overwriting each other (always on through the relay's functions; on the older table route, behind `VITE_SYNC_CAS=on`).
 - **Backoff** on push failure (2 s × 2ⁿ⁻¹, cap 60 s, ±20 % jitter), paused while hidden or offline; resets on success, `online` and coming back to the app.
-- **Payload guard** pauses sync before a push passes 1 MB (Supabase row limit), with a clear message and a size meter from 70 %.
+- **Payload guard** pauses sync before a push passes 1 MB (the app's own cap), with a clear message and a size meter from 70 %.
 - **Private sync** (0.21.0, where `VITE_SYNC_RELAY=auto` or `rpc`, or `VITE_SYNC_CAS=on`): **Generate** makes an `ST5-` code; each device encrypts what it sends (AES-GCM-256, key derived from the code with HKDF-SHA256, both built into the browser), and the relay row sits under an id derived from the code, never the code. A sync made before that, or on a build without those settings, is a plain sync and is not encrypted.
 - **No accounts.** The anon key is public. After the table lockdown (migration 005) it can only call the relay's three sync functions, which need a row id; on a relay without it, the table grants broad anon access and anyone with the key can read a plain sync's copy. A new project set up with [the guide](SELF_HOST.md) is locked down from the start. Do not treat this model as hardened multi-user SaaS security ([`supabase/README.md`](../supabase/README.md) lists its known limits).
 

@@ -19,15 +19,17 @@ npm run dev
 
 Optional cloud sync needs a local `.env.local` with `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_SYNC_RELAY=rpc`, plus the SQL in `supabase/migrations/` applied by hand, in order, to your own Supabase project (see [`docs/SELF_HOST.md`](docs/SELF_HOST.md); never `supabase db push`). Leave those variables unset when you only need local-first behavior.
 
-Use Node 22 (`.nvmrc`); 20 or newer works.
+Use Node 22 (`.nvmrc`). The tools need 20.19 or newer on Node 20, or 22.13 or newer on Node 22.
 
 ## Before you open a pull request
 
 ```bash
-npm run verify       # what CI's Validate job runs, in order
+npm run verify       # most of what CI's Validate job runs, in order
 npm run a11y         # UI changes: axe and keyboard checks (npx playwright install first)
-npm run e2e:data     # data or sync changes: this build beside older releases
+npm run e2e:data     # data or sync changes: this build beside older releases (see below)
 ```
+
+CI's Validate also runs the unit suite in two more time zones, a production dependency audit and a check on the Playwright image. `npm run e2e:data` builds old releases from their tags, so it needs a full clone (`git fetch --tags`) and, for 0.9.2, that release's dependencies in a folder named by `ST5_E2E_V092_MODULES` (the header of [`scripts/build-mixed.mjs`](scripts/build-mixed.mjs) says how). No set-up? CI runs it for you when data or sync files change ([`e2e-data.yml`](.github/workflows/e2e-data.yml)).
 
 `npm run hooks:install` adds a pre-commit hook that refuses personal backups. Open pull requests against `main`; CI runs on every one, and Validate must be green.
 

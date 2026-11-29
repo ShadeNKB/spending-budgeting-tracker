@@ -38,7 +38,7 @@ A local-first spending tracker. React 19 + TS strict + Vite 7 + Zustand 5 + Tail
 npm run verify
 ```
 
-It runs the backup guard, typecheck, lint, format check, unit tests, build, `size`, `size:relay` and smoke. For data or sync changes, also `npm run e2e:data` (local only); for UI, `npm run a11y`.
+It runs the backup guard, typecheck, lint, format check, unit tests, build, `size`, `size:relay` and smoke. For data or sync changes, also `npm run e2e:data` (CI runs it too, in `e2e-data.yml`); for UI, `npm run a11y`.
 
 Visual checks: `npm run preview` then DevTools mobile mode → click through Pulse / Ledger / Insights / Add. Keyboard-only nav pass. For UI work, run the `design-taste` agent on the diff.
 

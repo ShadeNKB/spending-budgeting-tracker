@@ -1,12 +1,14 @@
 # Sync database runbook: gate C (004) and gate E (005)
 
-For Shade, on the Windows laptop, one sitting per gate. You apply the two database steps that finish the sync overhaul yourself: **004** at gate C, then **005** at gate E, at least 7 days later. Nobody else touches the database.
+> **Historical.** Every step here was done on the project's own relay by 18 Nov 2026 (see the [log](#log)): 004, 005 and 006 are applied and the table is closed to the public key. It is kept for anyone upgrading a relay set up before migration 004. A new project does not need it: follow [Run your own SpendTrack](../SELF_HOST.md).
+
+For the owner of a relay set up before migration 004, one sitting per gate. You apply the two database steps that finish the sync overhaul yourself: **004** at gate C, then **005** at gate E, at least 7 days later. Nobody else touches the database.
 
 **Jump to:** [Before you start](#before-you-start) · [How to run a SQL file](#how-to-run-a-sql-file) · [Gate C](#gate-c-apply-004-and-switch-the-app-over) · [Gate E](#gate-e-lock-the-table) · [006, optional](#optional-006-keep-a-moved-sync-moved) · [After the lockdown](#what-youll-see-after-the-lockdown) · [If something goes wrong](#if-something-goes-wrong) · [Rollback](#rollback) · [Later, optional](#later-optional) · [Log](#log)
 
 ## What this does
 
-- **Today**, the app's public key (it ships inside the app, so anyone can find it) can list every synced copy, read it, overwrite it, delete it, and run the prune function that removes old rows ([F-006 and F-068](overhaul/FINDINGS.md)).
+- **Before these steps**, a relay set up with 001 to 003 trusts the app's public key with the whole table ([F-006 and F-068](overhaul/FINDINGS.md)).
 - **Gate C, migration 004**, takes delete, truncate and prune away from that key, refuses badly formed new writes, and adds three sync functions (`st_sync_head`, `st_sync_pull`, `st_sync_push`) that check every write and do compare-and-set on the server. Every SpendTrack build keeps working. Then two Vercel switches make the app use the functions (`VITE_SYNC_RELAY=auto`) and compare-and-set (`VITE_SYNC_CAS=on`).
 - **Gate E, migration 005**, closes the table to the public key. Devices reach their copy only through the three functions, which need your sync code. Live updates carry on over Broadcast.
 
@@ -20,7 +22,7 @@ For Shade, on the Windows laptop, one sitting per gate. You apply the two databa
 
 - **Time:** gate C takes about 30 minutes, gate E about 20. Do each gate in one sitting.
 - **You need:**
-  - the laptop, signed in to Supabase (the project spending-tracker-omega syncs through) and to Vercel;
+  - the laptop, signed in to Supabase (the project your app syncs through) and to Vercel;
   - your phone with SpendTrack;
   - the SpendTrack folder with PR-5 merged. In PowerShell, in that folder, run `git pull`, then `npm ci`. `node --version` must say v20 or later;
   - the lead's go: PR-5 is merged and its migration-safety review passed.
@@ -194,7 +196,7 @@ STOP if not. Copy it into the log.
 
 [`scripts/verify-cas.mjs`](../../scripts/verify-cas.mjs) runs on the laptop and talks to the relay through the same API the app uses. It writes one throwaway row (never your code) and touches no other row.
 
-You need two values, the **Project URL** (`https://<your-project-ref>.supabase.co`) and the **publishable key** (`sb_publishable_…`). They are the values the app itself uses: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (spending-tracker-omega → Settings → Environment Variables). The key is a Config variable, so you can reveal its value there. Supabase shows them too, under Project Settings (the URL under API or Data API, the publishable key under API Keys). The legacy anon key no longer works on this project: on 28 Nov 2026 the legacy API keys were disabled and the secret that signed them was revoked, so the API answers it with HTTP 401. **Never use the `service_role` key or a secret key (`sb_secret_…`):** the script refuses them.
+You need two values, the **Project URL** (`https://<your-project-ref>.supabase.co`) and the **publishable key** (`sb_publishable_…`). They are the values the app itself uses: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel (your project → Settings → Environment Variables). The key is a Config variable, so you can reveal its value there. Supabase shows them too, under Project Settings (the URL under API or Data API, the publishable key under API Keys). The legacy anon key no longer works on this project: on 28 Nov 2026 the legacy API keys were disabled and the secret that signed them was revoked, so the API answers it with HTTP 401. **Never use the `service_role` key or a secret key (`sb_secret_…`):** the script refuses them.
 
 Pick the throwaway row id: `00000000-0000-4000-8000-`, then today's date and a run number, 12 digits in all. On 8 Nov 2026 the first run is `00000000-0000-4000-8000-202611080001` and a second run that day `00000000-0000-4000-8000-202611080002`.
 
@@ -255,9 +257,9 @@ The throwaway row stays in the relay (a few hundred bytes); the preflight counts
 
 ### C7 · Switch the app over in Vercel (5 min)
 
-Only on the project **spending-tracker-omega**, never on spendtrack-demo.
+Only on the Vercel project you use yourself, never on a public demo.
 
-1. Vercel → spending-tracker-omega → **Settings** → **Environment Variables**.
+1. Vercel → your project → **Settings** → **Environment Variables**.
 2. Add the key `VITE_SYNC_RELAY` with the value `auto`, for **Production**. Save.
 3. Add the key `VITE_SYNC_CAS` with the value `on`, for **Production**. Save.
    Both values in lower case, with no quotes and no spaces.
@@ -267,7 +269,7 @@ The switches are built into the app, so nothing changes until this redeploy is R
 
 ### C8 · Both devices (4 min)
 
-1. Laptop: open spending-tracker-omega in Chrome. When "A new version of SpendTrack is ready." shows, press **Reload**. Nothing after a minute? Close every SpendTrack tab and open it again.
+1. Laptop: open your SpendTrack in Chrome. When "A new version of SpendTrack is ready." shows, press **Reload**. Nothing after a minute? Close every SpendTrack tab and open it again.
 2. Phone: open SpendTrack and do the same. Nothing? Close it in the app switcher and open it again.
 3. On each, Settings › Sync. **Expect:** "Live updates on · using the relay's sync functions." For the first few seconds it may say only "Using the relay's sync functions." If it says "Live updates unavailable · syncing on open and every minute · using the relay's sync functions.", the switch worked too: see [After the lockdown](#what-youll-see-after-the-lockdown) for what that line means. "This device runs SpendTrack 0.11.0" doesn't change: the version is the same, the build is new.
 4. On the phone, type `runbook test 1` in the quick-add bar ("e.g. coffee 4.50, …") and save it. The last number is read as the amount, so it saves an entry named **runbook test** for S$1.00. Within seconds it shows on the laptop. On the laptop, search for `runbook test` and delete that entry; it disappears from the phone. Both say **Synced**, and no `runbook test` entry is left on either device.
@@ -488,7 +490,7 @@ Undo it before 004 (R3), not after: once 004 is undone it refuses with `SpendTra
 
 ### R1 · Switch the app back (only while 005 is not applied)
 
-Vercel → spending-tracker-omega → **Settings** → **Environment Variables**: set `VITE_SYNC_RELAY` to `table`, or delete both `VITE_SYNC_RELAY` and `VITE_SYNC_CAS`. Then redeploy (C7, step 4) and reload both devices (C8, steps 1 and 2). Settings › Sync no longer says "using the relay's sync functions".
+Vercel → your project → **Settings** → **Environment Variables**: set `VITE_SYNC_RELAY` to `table`, or delete both `VITE_SYNC_RELAY` and `VITE_SYNC_CAS`. Then redeploy (C7, step 4) and reload both devices (C8, steps 1 and 2). Settings › Sync no longer says "using the relay's sync functions".
 
 After gate E this would cut every device off, because the table is closed: undo 005 first. Deleting `VITE_SYNC_CAS` alone is safe at any time.
 
