@@ -1,6 +1,6 @@
 # Overhaul baseline — 18 Oct 2026
 
-Recorded on `main` @ `7468985` (v0.8.3) before any overhaul change. Raw logs live in the session scratchpad (`overhaul/baseline/*.log`).
+Recorded on `main` @ `df1d290` (v0.8.3) before any overhaul change. Raw logs live in the session scratchpad (`overhaul/baseline/*.log`).
 
 ## Gates
 

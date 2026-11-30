@@ -893,7 +893,7 @@ A device still on 0.9.x keeps syncing with this one, both ways, so the phone and
   - **Floating local noon.** `localNoonIso` returns `` `${day}T12:00:00` ``, with a char-code fast path proven equal to `parseISO`.
   - **Item-pick times on the wire.** The top-level `mappingUpdatedAt` is read and written in `encodeWire`, `wireString`, `encodeBackupFile` and the mirror. Decode takes the later of it and `x5.mts`.
   - **0.9.2-aware merge.** `adoptableNews` follows the writer's rules, including 0.9.2's real ties, so this version uploads exactly what 0.9.2 will keep.
-  - **Frozen 0.9.2 model.** `v085.ts` is re-frozen from merged PR-0 (`ab32588`), with golden digests taken from the shipped code in 5 time zones.
+  - **Frozen 0.9.2 model.** `v085.ts` is re-frozen from merged PR-0 (`3a1f526`), with golden digests taken from the shipped code in 5 time zones.
   - **Sync simulator.** It gains a `pr2` bridge mode and the crossing-push seed.
 - **Sync bridge (`stores/syncEngine.ts`).**
   - **Cycle.** PR-0's cycle runs on the core: `decodeWire`, `mergeDoc` through the port, `decidePush`, and plain upserts of `encodeWire(min 4)`, with no CAS and no RPC.
