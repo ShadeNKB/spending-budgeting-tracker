@@ -48,7 +48,7 @@ For real device sync QA: see [qa-checklist.md](qa-checklist.md) §Cross-device.
 
 Push to `main`. Vercel auto-deploys in ~60s. Rollback: `git revert HEAD && git push`. Vercel ships the revert in another ~60s.
 
-CI (`.github/workflows/ci.yml`): **Validate** (backup guard · Playwright image guard · typecheck · lint · format:check · unit tests in three time zones · build · size · size:relay · smoke · production audit), then the data-engine simulation at 150 seeds and the E2E suite in three shards. Branch protection requires Validate; read the run on `main` after a merge before tagging.
+CI (`.github/workflows/ci.yml`): **Validate** (backup guard · Playwright image guard · typecheck · lint · format:check · unit tests in three time zones · build · size · size:relay · smoke · production audit), then the data-engine simulation at 150 seeds and the E2E suite in three shards. Branch protection requires Validate, the simulation and the E2E result; read the run on `main` after a merge before tagging.
 
 ## How to update this brain
 

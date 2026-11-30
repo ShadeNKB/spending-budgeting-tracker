@@ -6,9 +6,10 @@ on:
   pull_request:
     branches: [main]
 
-# Cancel in-flight runs when a new commit is pushed to the same branch / PR.
+# Cancel in-flight runs when a new commit is pushed to the same PR. Each run on main has
+# a group of its own and always finishes: it is the record a tag is read from.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -74,7 +75,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       - name: Upload build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist
@@ -140,7 +141,7 @@ jobs:
         run: npm ci
 
       - name: Download build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist
@@ -150,7 +151,7 @@ jobs:
 
       - name: Upload report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ matrix.shard }}
           path: playwright-report

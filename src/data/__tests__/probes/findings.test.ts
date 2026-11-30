@@ -381,7 +381,7 @@ describe('F-010: T-010-1 core half', HEAVY, () => {
         budgets: Object.fromEntries(words.map((w) => [w, 5])),
         budgetUpdatedAt: Object.fromEntries(words.map((w) => [w, iso(T0)])),
         deletedIds: words,
-      }).replace(/"__proto__"/g, '"__proto__"'),
+      }),
     )
     const dec = decodeWire(raw, 'remote')
     const doc = dec.doc

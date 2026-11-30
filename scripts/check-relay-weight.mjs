@@ -50,7 +50,7 @@ const attribute = (tag, name) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[
 /** The modulepreloaded scripts of index.html: the boot path's (data-boot) or the others. */
 function preloads(html, boot) {
   const files = []
-  for (const [tag] of html.matchAll(/<link\b[^>]*>/g)) {
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
     const href = attribute(tag, 'href')
     if (attribute(tag, 'rel') !== 'modulepreload' || !href?.endsWith('.js')) continue
     if ((attribute(tag, 'data-boot') !== undefined) === boot) files.push(href.replace(/^\//, ''))
@@ -65,7 +65,7 @@ function preloads(html, boot) {
  */
 export function eagerScripts(html) {
   const files = []
-  for (const [tag] of html.matchAll(/<script\b[^>]*>/g)) {
+  for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) {
     const src = attribute(tag, 'src')
     if (attribute(tag, 'type') === 'module' && src?.endsWith('.js'))
       files.push(src.replace(/^\//, ''))

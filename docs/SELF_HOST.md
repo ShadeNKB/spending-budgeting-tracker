@@ -28,6 +28,7 @@ Vercel is one option and needs no configuration: import the repository, and it r
 
 - **Every path that isn't a file serves `index.html`** (a single-page app fallback), or reloading a page such as `/ledger` shows the host's 404.
 - **The headers in `vercel.json`**, at least the `Content-Security-Policy`. It allows connections to `*.supabase.co` only; if your Supabase project uses a custom domain, add that domain to `connect-src`. Serve `sw.js` with `Cache-Control: no-cache` so updates arrive.
+- **Search engines are told to skip your copy.** `vercel.json` sends `X-Robots-Tag: noindex` on every host but this project's demo. Remove that rule, or name your own host in it, if you want to be found.
 
 ## 2. Sync on your own Supabase project
 
