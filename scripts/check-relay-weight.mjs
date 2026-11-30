@@ -26,7 +26,7 @@ export const RELAY_BOOT_BUDGET = 12 * 1024
 
 // bytes — the startup, held still by the owner's decision of 3 Nov 2026, "Raise to 740 KB, startup
 // fixed": the total JS may grow (scripts/check-bundle-size.mjs), what every boot loads may not.
-// 0.11.0 measured 3 Nov 2026 on main 7ddf3c6: eager 465,884 / 469,778 B, boot 560,556 / 569,341 B;
+// 0.11.0 measured 3 Nov 2026 on main 2fd431e: eager 465,884 / 469,778 B, boot 560,556 / 569,341 B;
 // +1,024 B each. Raise only with the owner's decision.
 /** What loads before first paint: the entry chunk and every chunk index.html modulepreloads. */
 export const EAGER_BUDGET = { base: 466_908, relay: 470_802 }

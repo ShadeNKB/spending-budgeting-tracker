@@ -156,7 +156,7 @@ describe('the startup budgets', () => {
     rmSync(root, { recursive: true, force: true })
   })
 
-  /** 0.11.0 as measured on main 7ddf3c6: eager and boot bytes of both builds. */
+  /** 0.11.0 as measured on main 2fd431e: eager and boot bytes of both builds. */
   const SHIPPED = { baseEager: 465_884, relayEager: 469_778, baseBoot: 560_556, relayBoot: 569_341 }
 
   /**

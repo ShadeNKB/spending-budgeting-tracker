@@ -1,5 +1,5 @@
 // A v0.8.4 device for the sync suites: its sync loop and merge ported from the shipped code
-// (git 809140e), on the fake relay, with no SDK and no store of its own. What it does that
+// (git f3131a6), on the fake relay, with no SDK and no store of its own. What it does that
 // v0.8.5 must live with:
 // - every realtime event, its own echo included, starts a cycle that always pushes (F-002);
 //   a trigger while a cycle runs joins that cycle and is lost;
@@ -30,7 +30,7 @@ export interface LegacyState {
 
 const ts = (value: string | undefined): number => (value ? new Date(value).getTime() : 0)
 
-/** v0.8.4's id: the clock in base 36 plus random digits (src/utils/helpers.ts at 809140e). */
+/** v0.8.4's id: the clock in base 36 plus random digits (src/utils/helpers.ts at f3131a6). */
 const generateId = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2)
 
 /** v0.8.4's keyword re-file, reduced to one rule (enough to tie with an unchanged stamp). */
