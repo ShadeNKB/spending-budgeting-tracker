@@ -105,16 +105,16 @@ More: [Architecture](docs/ARCHITECTURE.md) · [Sync](docs/SYNC.md) · [Tech stac
 
 ## How it is tested
 
-Every pull request runs all of this. Validate (marked V) must be green before anything merges; the simulation and browser jobs run beside it and are read before merging. The numbers are from [this run on `main`](https://github.com/ShadeNKB/spending-budgeting-tracker/actions/runs/46337197803) (30 Nov 2026).
+Every pull request runs all of this. Validate (marked V), the simulation and the browser tests must be green before anything merges. The numbers are from [this run on `main`](https://github.com/ShadeNKB/spending-budgeting-tracker/actions/runs/46337197803) (30 Nov 2026).
 
-| Gate                         | What it proves                                                                                                                         | Result                            |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Unit and component tests (V) | 217 files, the whole suite run in three time zones (UTC+8, UTC−10, UTC+14)                                                             | 4,581 passed                      |
-| Data-engine simulation       | The data layer's 816 tests again (they are in the 4,581), with its simulated devices at 150 fixed seeds                                | 816 passed                        |
-| Browser tests                | Chromium and iPhone WebKit against the production build, with axe accessibility and keyboard checks                                    | 634 passed, 60 skipped by project |
-| Sync on real Postgres (V)    | The relay's SQL and permissions, run on PGlite inside the unit suite                                                                   | included above                    |
-| Size budgets (V)             | All JS without sync: 687.9 of 740 KB, uncompressed. Built with sync: 979.6 KB in lazy parts, where the startup part has its own budget | within budget                     |
-| Static checks (V)            | TypeScript strict, ESLint with zero warnings, Prettier, production dependency audit, no tracked backups                                | clean                             |
+| Gate                         | What it proves                                                                                                                         | Result                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Unit and component tests (V) | 217 files, the whole suite run in three time zones (UTC+8, UTC−10, UTC+14)                                                             | 4,581 passed                                    |
+| Data-engine simulation       | The data layer's 816 tests again (they are in the 4,581), with its simulated devices at 150 fixed seeds                                | 816 passed                                      |
+| Browser tests                | Chromium and iPhone WebKit against the production build, with axe accessibility and keyboard checks                                    | 633 passed, 1 on a retry, 60 skipped by project |
+| Sync on real Postgres (V)    | The relay's SQL and permissions, run on PGlite inside the unit suite                                                                   | included above                                  |
+| Size budgets (V)             | All JS without sync: 687.9 of 740 KB, uncompressed. Built with sync: 979.6 KB in lazy parts, where the startup part has its own budget | within budget                                   |
+| Static checks (V)            | TypeScript strict, ESLint with zero warnings, Prettier, production dependency audit, no tracked backups                                | clean                                           |
 
 ```bash
 npm run verify     # typecheck, lint, format, unit tests, build, size budgets, smoke

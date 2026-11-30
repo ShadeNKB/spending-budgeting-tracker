@@ -6,11 +6,11 @@ on:
   pull_request:
     branches: [main]
 
-# Cancel in-flight runs when a new commit is pushed to the same PR. A run on main always finishes:
-# it is the record a tag is read from.
+# Cancel in-flight runs when a new commit is pushed to the same PR. Each run on main has
+# a group of its own and always finishes: it is the record a tag is read from.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
