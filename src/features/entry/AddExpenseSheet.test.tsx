@@ -241,6 +241,14 @@ describe('AddExpenseSheet invalid submit', () => {
       4.5,
     ])
   })
+
+  it('keeps the Enter that adds to itself: no keypress goes on to where focus goes back', () => {
+    const onClose = vi.fn()
+    render(<AddExpenseSheet open onClose={onClose} prefill={{ itemName: 'Kopi O', amount: 1.8 }} />)
+    // fireEvent: false when the key's default was prevented.
+    expect(fireEvent.keyDown(screen.getByPlaceholderText('0.00'), { key: 'Enter' })).toBe(false)
+    expect(onClose).toHaveBeenCalledOnce()
+  })
 })
 
 describe('AddExpenseSheet selected states', () => {

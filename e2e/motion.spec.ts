@@ -208,20 +208,16 @@ function expectFade(
 }
 
 /**
- * Focus leaves a closing layer at once: the layer hands it back in a task of its own right
- * after the close (modalLayer.ts). The frames are painted ones, and a page busy with the close
- * can paint one more before that task runs: so the first frame of the close may still find focus
- * inside, and the second only while the layer is still drawn at rest. No frame that shows the
- * layer on its way out (moved or faded, its backdrop included) may.
+ * Focus leaves a closing layer at once: the layer hands it back by the next frame
+ * (modalLayer.ts). The recording reads a frame before the layer's own callback in it runs: the
+ * first frame of the close may still find focus inside, the second never.
  */
 function expectFocusHandedBack(leaving: readonly { layer: LayerLook; panel: Look }[]) {
-  leaving.forEach((f, i) => {
-    const atRest =
-      moved(f.panel) === '' && f.panel.opacity === 1 && (f.layer.backdrop?.opacity ?? 1) === 1
-    if (i === 0 || (i === 1 && atRest)) return
-    expect(f.layer.focused, `focus is back outside the closing layer (frame ${String(i)})`).toBe(
-      false,
-    )
+  leaving.slice(1).forEach((f, i) => {
+    expect(
+      f.layer.focused,
+      `focus is back outside the closing layer (frame ${String(i + 1)})`,
+    ).toBe(false)
   })
 }
 
@@ -427,6 +423,42 @@ test.describe('Sheets slide', () => {
     )
     await keep(testInfo, 'closing', closing)
     expectSlideOut(closing, rest, 'x', testInfo)
+  })
+
+  test('AC-O2: on a slow machine too, focus is back by the first frame of the slide out', async ({
+    page,
+    context,
+  }, testInfo) => {
+    test.skip(isPhone(testInfo), 'the CPU throttle is Chromium’s')
+    await loadInMotion(page, '/pulse', { expenses: RICH })
+    const cdp = await context.newCDPSession(page)
+    let leaving: ReturnType<typeof leavingFrames> = []
+    // A machine so slow that the sheet is gone after one frame shows nothing: try again (up to
+    // three times).
+    for (let attempt = 1; attempt <= 3 && leaving.length < 2; attempt++) {
+      await record(
+        page,
+        { layer: 'Settings', until: 'open', minMs: 300, maxMs: 3000 },
+        async () => {
+          await page.getByRole('button', { name: 'Settings', exact: true }).click()
+        },
+      )
+      // Slow enough for the key-up to be in before the close's first frame is: Chromium then
+      // holds the page's timers for a second frame, by which the sheet is on its way.
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 3 })
+      const closing = await record(
+        page,
+        { layer: 'Settings', until: 'gone', maxMs: 8000 },
+        async () => {
+          await page.keyboard.press('Escape')
+        },
+      )
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+      await keep(testInfo, 'closing', closing)
+      leaving = leavingFrames(closing)
+    }
+    expect(leaving.length, 'frames of the slide out').toBeGreaterThan(1)
+    expectFocusHandedBack(leaving)
   })
 
   test('AC-O2: a sheet on its way out lets a press through to the page under it', async ({

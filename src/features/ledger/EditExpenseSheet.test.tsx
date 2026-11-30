@@ -173,6 +173,14 @@ describe('EditExpenseSheet validation', () => {
     expect(useExpenseStore.getState().expenses.find((e) => e.id === 'e-1')?.itemName).toBe('Kopi C')
   })
 
+  it('keeps the Enter that saves to itself: no keypress goes on to where focus goes back', () => {
+    const onClose = vi.fn()
+    render(<EditExpenseSheet expense={KOPI} onClose={onClose} />)
+    // fireEvent: false when the key's default was prevented.
+    expect(fireEvent.keyDown(amount(), { key: 'Enter' })).toBe(false)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('offers Undo in the message, which puts the old values back', async () => {
     const user = userEvent.setup()
     render(<EditExpenseSheet expense={view('e-1')} onClose={() => {}} />)

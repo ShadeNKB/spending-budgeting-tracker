@@ -168,6 +168,8 @@ export function EditExpenseSheet({
   // second Enter of a double press never lands where the first one sent focus (pressShield).
   const saveOnEnter = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter' || e.repeat || e.nativeEvent.isComposing) return
+    // Without this, the Enter's own activation (keypress) lands on what focus goes back to.
+    e.preventDefault()
     save()
     shieldKeyGesture(e.key)
   }

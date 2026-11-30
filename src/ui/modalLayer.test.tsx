@@ -486,7 +486,7 @@ describe('useModalLayer: initial focus', () => {
 })
 
 describe('useModalLayer: returning focus', () => {
-  it('hands focus back only after the key that closed the layer is done with', async () => {
+  it('never hands focus back in the task of the key that closed the layer', async () => {
     // Chromium sends the keypress that follows an Enter to whatever has focus by then: had focus
     // gone back to the trigger at once, the Enter that saved the sheet would press it again.
     const onTrigger = vi.fn()
@@ -530,6 +530,50 @@ describe('useModalLayer: returning focus', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     await settle()
     expect(trigger).toHaveFocus()
+  })
+
+  it('hands focus back by the next frame, even while the browser holds its timers', async () => {
+    // After a key or a press Chromium runs no timer until a frame has been painted, and a key-up
+    // that comes first holds it for one more.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      render(<Opener />)
+      const trigger = activate('Open Sheet')
+      press('Escape')
+      expect(trigger).not.toHaveFocus()
+      await new Promise(requestAnimationFrame)
+      expect(trigger).toHaveFocus()
+      // Once: the timer moves nothing the user has done since.
+      trigger.blur()
+      vi.runAllTimers()
+      expect(document.body).toHaveFocus()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('hands focus back without a frame (a hidden tab paints none), once', async () => {
+    render(<Opener />)
+    const trigger = activate('Open Sheet')
+    const frames = new Map<number, FrameRequestCallback>()
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((run) => {
+      frames.set(frames.size + 1, run)
+      return frames.size
+    })
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
+      frames.delete(id)
+    })
+    try {
+      press('Escape')
+      await settle()
+      expect(trigger).toHaveFocus()
+      trigger.blur()
+      for (const run of frames.values()) run(0)
+      expect(document.body).toHaveFocus()
+    } finally {
+      request.mockRestore()
+      cancel.mockRestore()
+    }
   })
 
   it('leaves focus where the user already put it (a tap on a field under the closed calendar)', async () => {
