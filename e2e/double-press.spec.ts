@@ -354,8 +354,10 @@ for (const motion of MOTIONS) {
           [x, y],
         )
       for (let i = 0; i < 8 && !(await rowAt()); i++) {
+        // Instantly: with motion on the page scrolls smoothly, and a nudge made before the last one
+        // has moved starts again from where the page is, so eight quick ones moved it 14 px.
         await page.evaluate(() => {
-          window.scrollBy(0, 16)
+          window.scrollBy({ top: 16, behavior: 'instant' })
         })
       }
       expect(await rowAt(), 'a ledger row lies where Save will be').toBe(true)

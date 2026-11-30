@@ -105,7 +105,7 @@ More: [Architecture](docs/ARCHITECTURE.md) · [Sync](docs/SYNC.md) · [Tech stac
 
 ## How it is tested
 
-Every pull request runs all of this. Validate (marked V) must be green before anything merges; the simulation and browser jobs run beside it and are read before merging. The numbers are from [this run on `main`](https://github.com/ShadeNKB/spending-budgeting-tracker/actions/runs/46161237473) (28 Nov 2026).
+Every pull request runs all of this. Validate (marked V) must be green before anything merges; the simulation and browser jobs run beside it and are read before merging. The numbers are from [this run on `main`](https://github.com/ShadeNKB/spending-budgeting-tracker/actions/runs/46337197803) (30 Nov 2026).
 
 | Gate                         | What it proves                                                                                                                         | Result                            |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |

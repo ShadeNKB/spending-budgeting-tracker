@@ -28,7 +28,7 @@ on:
 
 concurrency:
   group: e2e-data-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -77,7 +77,7 @@ jobs:
       # node_modules.
       - name: Restore older builds
         id: older
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: node_modules/.cache/st5-e2e/v0*
           key: st5-e2e-older-${{ steps.tags.outputs.key }}-${{ hashFiles('scripts/build-mixed.mjs') }}
@@ -100,7 +100,7 @@ jobs:
 
       - name: Save older builds
         if: steps.older.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: node_modules/.cache/st5-e2e/v0*
           key: ${{ steps.older.outputs.cache-primary-key }}
@@ -113,7 +113,7 @@ jobs:
 
       - name: Upload report and traces on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-data-report
           path: |

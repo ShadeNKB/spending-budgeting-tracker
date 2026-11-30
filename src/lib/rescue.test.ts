@@ -46,7 +46,7 @@ describe('SECRET_KEY_PATTERN', () => {
   it.each([
     'syncId',
     'SYNCID',
-    'sb-vpjshiazdygzvunwefmb-auth-token',
+    'sb-exampleprojectrefabc-auth-token',
     'spendtrack:secret',
     'sync-passphrase',
     'spendtrack:syncKey',

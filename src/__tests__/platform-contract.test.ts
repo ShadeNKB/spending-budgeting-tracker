@@ -353,7 +353,25 @@ describe('vercel.json: security headers and SPA rewrite', () => {
       '/(.*)',
       '/sw.js',
       '/manifest.webmanifest',
+      '/(.*)',
     ])
+  })
+
+  it('asks search engines to skip every host but the public demo', () => {
+    const rule = vercelConfig.headers[3]
+    expect(rule?.headers).toEqual([{ key: 'X-Robots-Tag', value: 'noindex' }])
+    expect(rule && 'missing' in rule ? rule.missing : null).toEqual([
+      { type: 'host', value: 'spendtrack-demo.vercel.app' },
+    ])
+  })
+
+  it('gives link previews absolute image addresses', () => {
+    const doc = parseHtml(indexHtml)
+    for (const name of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+      expect(doc.querySelector(name)?.getAttribute('content')).toBe(
+        'https://spendtrack-demo.vercel.app/og.png',
+      )
+    }
   })
 
   it('sends exactly the six security headers, in order, with exact values', () => {

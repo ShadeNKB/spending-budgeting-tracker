@@ -43,6 +43,11 @@ describe('eagerScripts', () => {
     expect(eagerScripts(swapped)).toEqual(['assets/index-X.js', 'assets/v-Y.js'])
   })
 
+  it('reads tags in capitals', () => {
+    const capitals = '<SCRIPT type="module" src="/assets/index-X.js"></SCRIPT>'
+    expect(eagerScripts(capitals)).toEqual(['assets/index-X.js'])
+  })
+
   it('leaves the boot-path preloads out of what first paint needs, and lists them for the boot', () => {
     expect(eagerScripts(html)).not.toContain('assets/engine-GGGG.js')
     expect(bootScripts(html)).toEqual([
