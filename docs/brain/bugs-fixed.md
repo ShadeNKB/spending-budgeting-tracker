@@ -46,6 +46,7 @@ Not a changelog (that's `CHANGELOG.md`). This is the **distilled patterns** — 
 - **`vitest run --passWithNoTests` hides regressions.** Drop the flag (done 0.6.0).
 - **Bundle creeps silently.** `npm run size` budget catches it; raise budgets deliberately when adding a dep, with a commit note. (0.6.0)
 - **WebKit e2e downloads fail as "Load request cancelled" under a long `--output` path.** On Windows, Playwright's WebKit cannot save a download into an artifacts folder past the path-length limit, so every download test fails (CSV exports, Download my data). The app is not at fault: run with the default `test-results/` or another short output path. (0.9.4)
+- **A test that presses at measured coordinates seeds this month's rows.** `RICH` is old enough for the backup card, whose lazy chunk can land above the screen after `waitForApp` and move everything under it (200 px on a phone): a swipe pressed where its row had been. Use `manyRows`, as `motion.spec.ts` does. **Why:** locator clicks and taps wait for a still element, `page.mouse` at a saved box does not. (0.22.3)
 
 ## Adding to this file
 
