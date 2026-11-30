@@ -625,7 +625,9 @@ test.describe('Modal layers', () => {
     page,
   }, testInfo) => {
     test.skip(!isPhone(testInfo), 'the swipe is the phone gesture')
-    await load(page, '/ledger')
+    // This month's rows: RICH goes back far enough for the backup card, which its lazy chunk put
+    // above the list just after the rows came in: they moved 200 px, out from under the press.
+    await load(page, '/ledger', { expenses: manyRows(29) })
     const target = page.getByRole('button', { name: /^Edit / }).nth(1)
     const box = await target.boundingBox()
     if (!box) throw new Error('row has no box')
