@@ -71,8 +71,8 @@ const COMPOSITION_TAIL_MS = 100
 const stack: Layer[] = []
 /** Layers closed in the current commit, kept until its microtask so a new layer can inherit. */
 const justClosed: Layer[] = []
-/** The one focus return still to run: for the layer that closed last. */
-let pendingReturn: ReturnType<typeof setTimeout> | undefined
+/** Drops the one focus return still to run, if any: for the layer that closed last. */
+let dropReturn = () => {}
 let nextSeq = 0
 let scrollLocks = 0
 let overflowBeforeLock = ''
@@ -397,15 +397,23 @@ function closeLayer(layer: Layer): void {
     if (!stack.some((l) => l.element === layer.element)) layer.element.setAttribute('inert', '')
   })
   if (!wasTop) return
-  // In a task of its own, once the key that closed the layer is done with: Chromium sends the
-  // keypress after an Enter to whatever has focus by then, and the Enter that saved the Add sheet
-  // pressed the Search button that focus had just gone back to. Two layers closing one after the
-  // other (Escape, Escape) move focus once.
-  clearTimeout(pendingReturn)
-  pendingReturn = setTimeout(() => {
-    pendingReturn = undefined
+  // Never in the closing key's own task, and by the next frame or a timer, whichever is first:
+  // Chromium holds timers after a key or a press until it has painted a frame, and a key-up before
+  // then holds them for another, the sheet already on its way; a hidden tab paints no frame. The
+  // frame can come before the key's keypress, which goes to whatever has focus by then (the Enter
+  // that saved the Add sheet pressed Search): a keydown that closes a layer prevents its default.
+  // Two layers closing one after the other (Escape, Escape) move focus once.
+  dropReturn()
+  const run = () => {
+    dropReturn()
     handBack(layer)
-  }, 0)
+  }
+  const frame = requestAnimationFrame(run)
+  const timer = setTimeout(run, 0)
+  dropReturn = () => {
+    cancelAnimationFrame(frame)
+    clearTimeout(timer)
+  }
 }
 
 /**

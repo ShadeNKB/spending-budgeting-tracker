@@ -1106,6 +1106,35 @@ test.describe('Command palette', () => {
     await expect(palette).toBeHidden()
   })
 
+  test('the rest of the Enter that adds an expense never presses the button it goes back to', async ({
+    page,
+    context,
+  }, testInfo) => {
+    test.skip(isPhone(testInfo), 'WebKit sends the keydown and its keypress together')
+    await load(page, '/pulse')
+    // Search, then the palette's "Add expense": Search is where focus goes back to.
+    await openPalette(page)
+    await page.keyboard.press('Enter')
+    const sheet = dialog(page, 'Add expense')
+    await sheet.getByLabel('What').fill('Kopi')
+    const amount = sheet.getByLabel('Amount')
+    await amount.fill('1.20')
+    // Past the Enter that opened the sheet (pressShield).
+    await page.waitForTimeout(600)
+    await amount.focus()
+    // A keyboard sends an Enter's keydown and keypress as two events (page.keyboard sends them
+    // as one); a few frames apart, focus is back on Search by the second.
+    const cdp = await context.newCDPSession(page)
+    const key = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }
+    await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key })
+    await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeFocused()
+    await cdp.send('Input.dispatchKeyEvent', { type: 'char', text: '\r', ...key })
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...key })
+    await expectGone(sheet)
+    await page.waitForTimeout(600)
+    await expect(dialog(page, 'Command palette')).toBeHidden()
+  })
+
   test('AC-P2: Tab moves only between the field and Clear', async ({ page }) => {
     await load(page, '/pulse')
     const palette = await openPalette(page)

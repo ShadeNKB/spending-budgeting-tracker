@@ -183,8 +183,9 @@ export function AddExpenseSheet({
   // the first one sent focus (pressShield).
   const onEnter = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter' || e.repeat || e.nativeEvent.isComposing) return
+    // Without this, the Enter's own activation (keypress) lands on what focus goes back to.
+    e.preventDefault()
     if (e.currentTarget === fields.itemName.current && form.amount.trim() === '') {
-      e.preventDefault()
       fields.amount.current?.focus()
     } else submit()
     shieldKeyGesture(e.key)
